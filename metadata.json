@@ -1,0 +1,5 @@
+{
+  "name": "MyBeautyPass Admin Dashboard",
+  "description": "A fully functional SaaS admin dashboard prototype for MyBeautyPass with local state management and mock data.",
+  "requestFramePermissions": []
+}

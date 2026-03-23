@@ -1,0 +1,100 @@
+import React from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { APP_ROUTES } from '../constants/navigation';
+import {
+  DashboardSection,
+  UsersSection,
+  PartnersSection,
+  RequestsSection,
+  OffersSection,
+  SubscriptionsSection,
+  NotificationsSection,
+  AISalonDetectionSection,
+  SettingsSection,
+} from '../components/sections';
+import type { useDashboardData } from '../hooks/useDashboardData';
+
+type DashboardData = ReturnType<typeof useDashboardData>;
+
+interface DashboardRoutesProps {
+  data: DashboardData;
+}
+
+export const DashboardRoutes: React.FC<DashboardRoutesProps> = ({ data }) => {
+  return (
+    <Routes>
+      <Route
+        path={APP_ROUTES.dashboard}
+        element={
+          <DashboardSection
+            users={data.users}
+            partners={data.partners}
+            offers={data.offers}
+            analytics={data.analytics}
+          />
+        }
+      />
+      <Route
+        path={APP_ROUTES.users}
+        element={
+          <UsersSection
+            users={data.users}
+            onDeleteUser={data.deleteUser}
+            onTogglePremium={data.togglePremium}
+          />
+        }
+      />
+      <Route
+        path={APP_ROUTES.partners}
+        element={
+          <PartnersSection
+            partners={data.partners}
+            onDeletePartner={data.deletePartner}
+            onTogglePartnerStatus={data.togglePartnerStatus}
+          />
+        }
+      />
+      <Route
+        path={APP_ROUTES.requests}
+        element={<RequestsSection requests={data.requests} onHandleRequest={data.handleRequest} />}
+      />
+      <Route
+        path={APP_ROUTES.offers}
+        element={
+          <OffersSection
+            offers={data.offers}
+            partners={data.partners}
+            onDeleteOffer={data.deleteOffer}
+            onSubmitOffer={data.handleOfferSubmit}
+          />
+        }
+      />
+      <Route
+        path={APP_ROUTES.subscriptions}
+        element={<SubscriptionsSection subscriptions={data.subscriptions} analytics={data.analytics} />}
+      />
+      <Route
+        path={APP_ROUTES.notifications}
+        element={<NotificationsSection notifications={data.notifications} onSendNotification={data.sendNotification} />}
+      />
+      <Route
+        path={APP_ROUTES.aiSalonDetection}
+        element={
+          <AISalonDetectionSection
+            detectedSalons={data.detectedSalons}
+            isScanning={data.isScanning}
+            onScan={data.handleScan}
+            onUpdateSalonStatus={data.updateSalonStatus}
+            onIgnoreSalon={data.ignoreSalon}
+            onUpdateSalonNotes={data.updateSalonNotes}
+          />
+        }
+      />
+      <Route
+        path={APP_ROUTES.settings}
+        element={<SettingsSection systemSettings={data.systemSettings} onUpdateSettings={data.setSystemSettings} />}
+      />
+      <Route path="*" element={<Navigate to={APP_ROUTES.dashboard} replace />} />
+    </Routes>
+  );
+};
