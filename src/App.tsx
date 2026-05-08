@@ -27,7 +27,7 @@ export default function App() {
         otp={auth.otp}
         isResending={auth.isResending}
         onChangeMode={auth.setAuthMode}
-        onLogin={() => auth.login()}
+        onLogin={auth.login}
         onForgotPassword={(form) => auth.submitForgotPassword(form.email)}
         onVerifyOtp={auth.verifyOtp}
         onResetPassword={(form) => {

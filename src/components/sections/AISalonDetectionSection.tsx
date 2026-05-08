@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Cpu,
   Eye,
@@ -22,6 +22,10 @@ interface AISalonDetectionProps {
   onUpdateSalonStatus: (id: string, status: DetectedSalonStatus) => void;
   onIgnoreSalon: (id: string) => void;
   onUpdateSalonNotes: (id: string, notes: string) => void;
+  isSalonDetailsOpen: boolean;
+  selectedSalonId: string | null;
+  onOpenSalonDetails: (salonId: string) => void;
+  onCloseSalonDetails: () => void;
 }
 
 export const AISalonDetectionSection: React.FC<AISalonDetectionProps> = ({
@@ -31,9 +35,13 @@ export const AISalonDetectionSection: React.FC<AISalonDetectionProps> = ({
   onUpdateSalonStatus,
   onIgnoreSalon,
   onUpdateSalonNotes,
+  isSalonDetailsOpen,
+  selectedSalonId,
+  onOpenSalonDetails,
+  onCloseSalonDetails,
 }) => {
-  const [selectedSalon, setSelectedSalon] = useState<DetectedSalon | null>(null);
-  const [isSalonDetailsOpen, setIsSalonDetailsOpen] = useState(false);
+  const selectedSalon =
+    detectedSalons.find((salon) => salon.id === selectedSalonId) || null;
 
   return (
     <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
@@ -123,8 +131,7 @@ export const AISalonDetectionSection: React.FC<AISalonDetectionProps> = ({
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={() => {
-                          setSelectedSalon(salon);
-                          setIsSalonDetailsOpen(true);
+                          onOpenSalonDetails(salon.id);
                         }}
                         className="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-50"
                         title="View Details"
@@ -184,7 +191,7 @@ export const AISalonDetectionSection: React.FC<AISalonDetectionProps> = ({
       {/* Salon Details Modal */}
       <Modal
         isOpen={isSalonDetailsOpen}
-        onClose={() => setIsSalonDetailsOpen(false)}
+        onClose={onCloseSalonDetails}
         title="Salon Details"
       >
         {selectedSalon && (
@@ -297,7 +304,7 @@ export const AISalonDetectionSection: React.FC<AISalonDetectionProps> = ({
 
             <div className="flex gap-3 pt-2">
               <button
-                onClick={() => setIsSalonDetailsOpen(false)}
+                onClick={onCloseSalonDetails}
                 className="flex-1 py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-all"
               >
                 Done

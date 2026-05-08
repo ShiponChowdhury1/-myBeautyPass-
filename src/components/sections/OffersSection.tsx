@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Plus, Edit, Trash2 } from 'lucide-react';
 import { Modal, PageHeader } from '../common';
 import { Offer, OfferInput, Partner } from '../../types';
@@ -9,6 +9,10 @@ interface OffersProps {
   partners: Partner[];
   onDeleteOffer: (id: string) => void;
   onSubmitOffer: (data: OfferInput, isEdit: boolean) => void;
+  isOfferModalOpen: boolean;
+  editingOfferId: string | null;
+  onOpenOfferModal: (offerId: string | null) => void;
+  onCloseOfferModal: () => void;
 }
 
 export const OffersSection: React.FC<OffersProps> = ({
@@ -16,9 +20,12 @@ export const OffersSection: React.FC<OffersProps> = ({
   partners,
   onDeleteOffer,
   onSubmitOffer,
+  isOfferModalOpen,
+  editingOfferId,
+  onOpenOfferModal,
+  onCloseOfferModal,
 }) => {
-  const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
-  const [editingOffer, setEditingOffer] = useState<Offer | null>(null);
+  const editingOffer = offers.find((offer) => offer.id === editingOfferId) || null;
 
   const handleOfferSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -38,13 +45,11 @@ export const OffersSection: React.FC<OffersProps> = ({
     };
 
     onSubmitOffer(offerData, !!editingOffer);
-    setIsOfferModalOpen(false);
-    setEditingOffer(null);
+    onCloseOfferModal();
   };
 
   const openEditOffer = (offer: Offer) => {
-    setEditingOffer(offer);
-    setIsOfferModalOpen(true);
+    onOpenOfferModal(offer.id);
   };
 
   return (
@@ -57,8 +62,7 @@ export const OffersSection: React.FC<OffersProps> = ({
       <div className="flex justify-end">
         <button
           onClick={() => {
-            setEditingOffer(null);
-            setIsOfferModalOpen(true);
+            onOpenOfferModal(null);
           }}
           className="flex items-center justify-center w-full sm:w-auto px-4 py-2 bg-brand-pink text-white rounded-xl hover:bg-brand-pink/90 transition-all shadow-lg shadow-brand-pink/20"
         >
@@ -142,10 +146,7 @@ export const OffersSection: React.FC<OffersProps> = ({
 
       <Modal
         isOpen={isOfferModalOpen}
-        onClose={() => {
-          setIsOfferModalOpen(false);
-          setEditingOffer(null);
-        }}
+        onClose={onCloseOfferModal}
         title={editingOffer ? 'Edit Offer' : 'Create New Offer'}
       >
         <form onSubmit={handleOfferSubmit} className="space-y-4">
@@ -255,10 +256,7 @@ export const OffersSection: React.FC<OffersProps> = ({
           <div className="flex gap-3 mt-6">
             <button
               type="button"
-              onClick={() => {
-                setIsOfferModalOpen(false);
-                setEditingOffer(null);
-              }}
+              onClick={onCloseOfferModal}
               className="flex-1 py-2 bg-slate-100 text-slate-600 font-semibold rounded-lg hover:bg-slate-200 transition-colors"
             >
               Cancel

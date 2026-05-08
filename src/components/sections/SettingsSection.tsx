@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   UserIcon,
   Lock,
@@ -11,19 +11,26 @@ import { PageHeader } from '../common';
 import { SystemSettings } from '../../types';
 
 interface SettingsSectionProps {
-  systemSettings: SystemSettings;
   onUpdateSettings: (settings: SystemSettings) => void;
+  settingsTab: string;
+  settingsDraft: SystemSettings;
+  onSettingsTabChange: (tab: string) => void;
+  onSettingsDraftChange: (field: keyof SystemSettings, value: string) => void;
+  settingsSaving?: boolean;
+  settingsError?: string | null;
 }
 
 export const SettingsSection: React.FC<SettingsSectionProps> = ({
-  systemSettings,
   onUpdateSettings,
+  settingsTab,
+  settingsDraft,
+  onSettingsTabChange,
+  onSettingsDraftChange,
+  settingsSaving,
+  settingsError,
 }) => {
-  const [settingsTab, setSettingsTab] = useState('Profile');
-  const [localSettings, setLocalSettings] = useState(systemSettings);
-
   const handleSettingsChange = (field: keyof SystemSettings, value: string) => {
-    setLocalSettings({ ...localSettings, [field]: value });
+    onSettingsDraftChange(field, value);
   };
 
   return (
@@ -38,7 +45,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
         <div className="lg:col-span-1">
           <div className="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0 no-scrollbar">
             <button
-            onClick={() => setSettingsTab('Profile')}
+            onClick={() => onSettingsTabChange('Profile')}
             className={cn(
               'flex items-center w-full lg:w-full min-w-40 lg:min-w-0 px-4 py-3 text-sm font-bold rounded-xl transition-all',
               settingsTab === 'Profile'
@@ -50,7 +57,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
             Admin Profile
             </button>
             <button
-            onClick={() => setSettingsTab('Security')}
+            onClick={() => onSettingsTabChange('Security')}
             className={cn(
               'flex items-center w-full lg:w-full min-w-40 lg:min-w-0 px-4 py-3 text-sm font-bold rounded-xl transition-all',
               settingsTab === 'Security'
@@ -62,7 +69,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
             Password & Security
             </button>
             <button
-            onClick={() => setSettingsTab('About')}
+            onClick={() => onSettingsTabChange('About')}
             className={cn(
               'flex items-center w-full lg:w-full min-w-40 lg:min-w-0 px-4 py-3 text-sm font-bold rounded-xl transition-all',
               settingsTab === 'About'
@@ -74,7 +81,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
             About Us
             </button>
             <button
-            onClick={() => setSettingsTab('Privacy')}
+            onClick={() => onSettingsTabChange('Privacy')}
             className={cn(
               'flex items-center w-full lg:w-full min-w-40 lg:min-w-0 px-4 py-3 text-sm font-bold rounded-xl transition-all',
               settingsTab === 'Privacy'
@@ -86,7 +93,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
             Privacy Policy
             </button>
             <button
-            onClick={() => setSettingsTab('Terms')}
+            onClick={() => onSettingsTabChange('Terms')}
             className={cn(
               'flex items-center w-full lg:w-full min-w-40 lg:min-w-0 px-4 py-3 text-sm font-bold rounded-xl transition-all',
               settingsTab === 'Terms'
@@ -117,7 +124,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                     </label>
                     <input
                       type="text"
-                      value={localSettings.adminName}
+                      value={settingsDraft.adminName}
                       onChange={(e) =>
                         handleSettingsChange('adminName', e.target.value)
                       }
@@ -130,7 +137,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                     </label>
                     <input
                       type="email"
-                      value={localSettings.adminEmail}
+                      value={settingsDraft.adminEmail}
                       onChange={(e) =>
                         handleSettingsChange('adminEmail', e.target.value)
                       }
@@ -140,7 +147,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                 </div>
                 <div className="pt-4">
                   <button
-                    onClick={() => onUpdateSettings(localSettings)}
+                    onClick={() => onUpdateSettings(settingsDraft)}
                     className="px-6 py-2 bg-brand-pink text-white font-bold rounded-lg hover:bg-brand-pink/90 transition-colors"
                   >
                     Save Changes
@@ -213,7 +220,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   </label>
                   <textarea
                     rows={8}
-                    value={localSettings.aboutUs}
+                    value={settingsDraft.aboutUs}
                     onChange={(e) =>
                       handleSettingsChange('aboutUs', e.target.value)
                     }
@@ -222,7 +229,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                 </div>
                 <div className="pt-4">
                   <button
-                    onClick={() => onUpdateSettings(localSettings)}
+                    onClick={() => onUpdateSettings(settingsDraft)}
                     className="w-full py-3 bg-brand-pink text-white font-bold rounded-xl hover:bg-brand-pink/90 transition-colors shadow-lg shadow-brand-pink/20"
                   >
                     Save About Us
@@ -246,7 +253,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   </label>
                   <textarea
                     rows={12}
-                    value={localSettings.privacyPolicy}
+                    value={settingsDraft.privacyPolicy}
                     onChange={(e) =>
                       handleSettingsChange('privacyPolicy', e.target.value)
                     }
@@ -255,7 +262,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                 </div>
                 <div className="pt-4">
                   <button
-                    onClick={() => onUpdateSettings(localSettings)}
+                    onClick={() => onUpdateSettings(settingsDraft)}
                     className="w-full py-3 bg-brand-pink text-white font-bold rounded-xl hover:bg-brand-pink/90 transition-colors shadow-lg shadow-brand-pink/20"
                   >
                     Save Privacy Policy
@@ -279,7 +286,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   </label>
                   <textarea
                     rows={12}
-                    value={localSettings.termsOfService}
+                    value={settingsDraft.termsOfService}
                     onChange={(e) =>
                       handleSettingsChange('termsOfService', e.target.value)
                     }
@@ -288,7 +295,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                 </div>
                 <div className="pt-4">
                   <button
-                    onClick={() => onUpdateSettings(localSettings)}
+                    onClick={() => onUpdateSettings(settingsDraft)}
                     className="w-full py-3 bg-brand-pink text-white font-bold rounded-xl hover:bg-brand-pink/90 transition-colors shadow-lg shadow-brand-pink/20"
                   >
                     Save Terms of Service

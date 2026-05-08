@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Plus } from 'lucide-react';
 import { Modal, PageHeader } from '../common';
 import { Notification, NotificationInput } from '../../types';
@@ -6,14 +6,16 @@ import { Notification, NotificationInput } from '../../types';
 interface NotificationsProps {
   notifications: Notification[];
   onSendNotification: (data: NotificationInput) => void;
+  isNotificationModalOpen: boolean;
+  onNotificationModalChange: (open: boolean) => void;
 }
 
 export const NotificationsSection: React.FC<NotificationsProps> = ({
   notifications,
   onSendNotification,
+  isNotificationModalOpen,
+  onNotificationModalChange,
 }) => {
-  const [isNotificationModalOpen, setIsNotificationModalOpen] = useState(false);
-
   const sendNotification = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -23,7 +25,7 @@ export const NotificationsSection: React.FC<NotificationsProps> = ({
       targetAudience: (formData.get('target') as Notification['targetAudience']) || 'All Users',
     };
     onSendNotification(newData);
-    setIsNotificationModalOpen(false);
+    onNotificationModalChange(false);
   };
 
   return (
@@ -35,7 +37,7 @@ export const NotificationsSection: React.FC<NotificationsProps> = ({
 
       <div className="flex justify-end">
         <button
-          onClick={() => setIsNotificationModalOpen(true)}
+          onClick={() => onNotificationModalChange(true)}
           className="flex items-center justify-center w-full sm:w-auto px-4 py-2 bg-brand-pink text-white rounded-xl hover:bg-brand-pink/90 transition-all shadow-lg shadow-brand-pink/20"
         >
           <Plus className="w-4 h-4 mr-2" />
@@ -101,7 +103,7 @@ export const NotificationsSection: React.FC<NotificationsProps> = ({
 
       <Modal
         isOpen={isNotificationModalOpen}
-        onClose={() => setIsNotificationModalOpen(false)}
+        onClose={() => onNotificationModalChange(false)}
         title="Compose Notification"
       >
         <form onSubmit={sendNotification} className="space-y-4">
@@ -144,7 +146,7 @@ export const NotificationsSection: React.FC<NotificationsProps> = ({
           <div className="flex flex-col sm:flex-row gap-3 mt-6">
             <button
               type="button"
-              onClick={() => setIsNotificationModalOpen(false)}
+              onClick={() => onNotificationModalChange(false)}
               className="flex-1 py-2 bg-slate-100 text-slate-600 font-semibold rounded-lg hover:bg-slate-200 transition-colors"
             >
               Cancel

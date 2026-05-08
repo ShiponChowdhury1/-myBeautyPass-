@@ -1,29 +1,50 @@
-import { ClipboardEvent, KeyboardEvent, useState } from 'react';
-import { AuthMode } from '../types/index';
+import { ClipboardEvent, KeyboardEvent } from 'react';
+import type { AuthMode } from '../types/index';
+import { useAppDispatch, useAppSelector } from '../store';
+import {
+  login as loginAction,
+  loginWithApi,
+  logout as logoutAction,
+  setAuthMode,
+  setForgotEmail,
+  setOtp,
+  setIsResending,
+} from '../store';
 
 export function useAuth() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [authMode, setAuthMode] = useState<AuthMode>('login');
-  const [forgotEmail, setForgotEmail] = useState('');
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
-  const [isResending, setIsResending] = useState(false);
+  const dispatch = useAppDispatch();
+  const {
+    isAuthenticated,
+    authMode,
+    forgotEmail,
+    otp,
+    isResending,
+    isAuthLoading,
+    authError,
+  } = useAppSelector((state) => state.app);
 
-  const login = () => {
-    setIsAuthenticated(true);
+  const login = (data?: { email: string; password: string }) => {
+    const baseUrl = import.meta.env.VITE_API_BASE_URL;
+
+    if (data && baseUrl) {
+      dispatch(loginWithApi(data));
+      return;
+    }
+
+    dispatch(loginAction());
   };
 
   const logout = () => {
-    setIsAuthenticated(false);
-    setAuthMode('login');
+    dispatch(logoutAction());
   };
 
   const submitForgotPassword = (email: string) => {
-    setForgotEmail(email);
-    setAuthMode('verify-otp');
+    dispatch(setForgotEmail(email));
+    dispatch(setAuthMode('verify-otp'));
   };
 
   const verifyOtp = () => {
-    setAuthMode('reset-password');
+    dispatch(setAuthMode('reset-password'));
   };
 
   const resetPassword = (newPassword: string, confirmPassword: string) => {
@@ -31,7 +52,7 @@ export function useAuth() {
       return { ok: false, message: 'Passwords do not match!' };
     }
 
-    setAuthMode('login');
+    dispatch(setAuthMode('login'));
     return { ok: true, message: 'Password reset successfully!' };
   };
 
@@ -39,7 +60,7 @@ export function useAuth() {
     if (value.length > 1) return;
     const next = [...otp];
     next[index] = value;
-    setOtp(next);
+    dispatch(setOtp(next));
 
     if (value && index < 5) {
       const nextInput = document.getElementById(`otp-${index + 1}`);
@@ -63,15 +84,15 @@ export function useAuth() {
       if (idx < 6) next[idx] = char;
     });
 
-    setOtp(next);
+    dispatch(setOtp(next));
 
     const nextIdx = Math.min(pasted.length, 5);
     document.getElementById(`otp-${nextIdx}`)?.focus();
   };
 
   const startResend = () => {
-    setIsResending(true);
-    setTimeout(() => setIsResending(false), 2000);
+    dispatch(setIsResending(true));
+    setTimeout(() => dispatch(setIsResending(false)), 2000);
   };
 
   return {
@@ -80,7 +101,9 @@ export function useAuth() {
     forgotEmail,
     otp,
     isResending,
-    setAuthMode,
+    isAuthLoading,
+    authError,
+    setAuthMode: (mode: AuthMode) => dispatch(setAuthMode(mode)),
     login,
     logout,
     submitForgotPassword,

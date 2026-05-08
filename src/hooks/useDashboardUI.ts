@@ -1,25 +1,34 @@
-import { useState } from 'react';
+import { useAppDispatch, useAppSelector } from '../store';
+import {
+  setIsNotificationDropdownOpen,
+  setIsSidebarCollapsed,
+  setIsSidebarOpen,
+} from '../store';
 
 export function useDashboardUI() {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [isNotificationDropdownOpen, setIsNotificationDropdownOpen] = useState(false);
+  const dispatch = useAppDispatch();
+  const {
+    isSidebarOpen,
+    isSidebarCollapsed,
+    isNotificationDropdownOpen,
+  } = useAppSelector((state) => state.app);
 
   const toggleSidebar = () => {
-    setIsSidebarOpen((prev) => !prev);
+    dispatch(setIsSidebarOpen(!isSidebarOpen));
   };
 
   const closeNotifications = () => {
-    setIsNotificationDropdownOpen(false);
+    dispatch(setIsNotificationDropdownOpen(false));
   };
 
   return {
     isSidebarOpen,
-    setIsSidebarOpen,
+    setIsSidebarOpen: (open: boolean) => dispatch(setIsSidebarOpen(open)),
     isSidebarCollapsed,
-    setIsSidebarCollapsed,
+    setIsSidebarCollapsed: (collapsed: boolean) => dispatch(setIsSidebarCollapsed(collapsed)),
     isNotificationDropdownOpen,
-    setIsNotificationDropdownOpen,
+    setIsNotificationDropdownOpen: (open: boolean) =>
+      dispatch(setIsNotificationDropdownOpen(open)),
     toggleSidebar,
     closeNotifications,
   };
