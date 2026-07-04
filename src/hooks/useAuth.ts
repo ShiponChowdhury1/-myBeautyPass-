@@ -1,18 +1,20 @@
 import { ClipboardEvent, KeyboardEvent } from 'react';
 import type { AuthMode } from '../types/index';
 import { useAppDispatch, useAppSelector } from '../store';
+import { baseApi } from '../api/baseApi';
 import {
   login as loginAction,
-  loginWithApi,
   logout as logoutAction,
   setAuthMode,
   setForgotEmail,
   setOtp,
   setIsResending,
+  useLoginMutation,
 } from '../store';
 
 export function useAuth() {
   const dispatch = useAppDispatch();
+  const [loginMutation] = useLoginMutation();
   const {
     isAuthenticated,
     authMode,
@@ -23,11 +25,15 @@ export function useAuth() {
     authError,
   } = useAppSelector((state) => state.app);
 
-  const login = (data?: { email: string; password: string }) => {
+  const login = async (data?: { email: string; password: string }) => {
     const baseUrl = import.meta.env.VITE_API_BASE_URL;
 
     if (data && baseUrl) {
-      dispatch(loginWithApi(data));
+      try {
+        await loginMutation(data).unwrap();
+      } catch (err) {
+        // App slice matchRejected handles saving the error to store
+      }
       return;
     }
 
@@ -36,6 +42,7 @@ export function useAuth() {
 
   const logout = () => {
     dispatch(logoutAction());
+    dispatch(baseApi.util.resetApiState());
   };
 
   const submitForgotPassword = (email: string) => {

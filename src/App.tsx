@@ -38,6 +38,8 @@ export default function App() {
         onOtpKeyDown={auth.handleOtpKeyDown}
         onOtpPaste={auth.handleOtpPaste}
         onResendStart={auth.startResend}
+        authError={auth.authError}
+        isAuthLoading={auth.isAuthLoading}
       />
     );
   }

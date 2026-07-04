@@ -1,6 +1,6 @@
-import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { AuthMode } from '../../types';
-import { authApi } from '../../api';
+import { authApiEndpoints } from '../../api/authApi';
 
 type LoginPayload = {
   email: string;
@@ -36,18 +36,6 @@ const initialState: AppState = {
   isSidebarCollapsed: false,
   isNotificationDropdownOpen: false,
 };
-
-export const loginWithApi = createAsyncThunk(
-  'app/loginWithApi',
-  async (payload: LoginPayload, { rejectWithValue }) => {
-    try {
-      return await authApi.login(payload);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Login failed';
-      return rejectWithValue(message);
-    }
-  }
-);
 
 const appSlice = createSlice({
   name: 'app',
@@ -88,21 +76,29 @@ const appSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(loginWithApi.pending, (state) => {
+      .addMatcher(authApiEndpoints.endpoints.login.matchPending, (state) => {
         state.isAuthLoading = true;
         state.authError = null;
       })
-      .addCase(loginWithApi.fulfilled, (state, action) => {
+      .addMatcher(authApiEndpoints.endpoints.login.matchFulfilled, (state, action) => {
         state.isAuthLoading = false;
-        state.isAuthenticated = true;
-        state.authToken = action.payload.token;
-        if (action.payload.adminName) {
-          state.adminName = action.payload.adminName;
+        const user = action.payload.data?.user;
+        
+        if (user && user.role !== 'admin') {
+          state.isAuthenticated = false;
+          state.authToken = null;
+          state.authError = 'Access denied. Only administrators are allowed to login.';
+          return;
         }
+
+        state.isAuthenticated = true;
+        state.authToken = action.payload.data?.accessToken || null;
+        state.adminName = user?.name || user?.email || 'Admin User';
       })
-      .addCase(loginWithApi.rejected, (state, action) => {
+      .addMatcher(authApiEndpoints.endpoints.login.matchRejected, (state, action) => {
         state.isAuthLoading = false;
-        state.authError = (action.payload as string) || 'Login failed';
+        const errorData = action.payload as any;
+        state.authError = errorData?.data?.message || 'Login failed';
       });
   },
 });

@@ -1,6 +1,7 @@
 export { store } from './store';
 export type { RootState, AppDispatch } from './store';
 export { useAppDispatch, useAppSelector } from './hooks';
+export { useLoginMutation, authApiEndpoints } from '../api/authApi';
 export {
 	login,
 	logout,
@@ -13,7 +14,6 @@ export {
 	setIsSidebarCollapsed,
 	setIsNotificationDropdownOpen,
 } from './slices/appSlice';
-export { loginWithApi } from './slices/appSlice';
 export {
 	addNotification,
 	addDetectedSalons,
