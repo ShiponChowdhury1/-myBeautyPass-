@@ -26,6 +26,7 @@ interface DashboardProps {
   partners: Partner[];
   offers: Offer[];
   analytics: AnalyticsData[];
+  onFetchUsers?: () => void;
 }
 
 export const DashboardSection: React.FC<DashboardProps> = ({
@@ -33,7 +34,14 @@ export const DashboardSection: React.FC<DashboardProps> = ({
   partners,
   offers,
   analytics,
+  onFetchUsers,
 }) => {
+  React.useEffect(() => {
+    if (onFetchUsers) {
+      onFetchUsers();
+    }
+  }, [onFetchUsers]);
+
   const premiumUsers = users.filter((u) => u.subscriptionStatus === 'Premium');
 
   return (

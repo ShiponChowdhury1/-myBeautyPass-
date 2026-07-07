@@ -5,6 +5,10 @@ import { Provider } from 'react-redux';
 import App from './App.tsx';
 import './index.css';
 import { store } from './store';
+import { setAuthTokenGetter } from './api';
+
+setAuthTokenGetter(() => store.getState().app?.authToken);
+
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

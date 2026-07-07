@@ -56,7 +56,9 @@ export default function App() {
       onNotificationToggle={ui.setIsNotificationDropdownOpen}
       onMenuToggle={ui.toggleSidebar}
       notifications={data.notifications}
-      adminName={data.systemSettings.adminName}
+      adminName={auth.adminName}
+      adminEmail={auth.adminEmail}
+      adminRole={auth.adminRole}
       onViewAllNotifications={() => {
         navigate(APP_ROUTES.notifications);
         ui.closeNotifications();

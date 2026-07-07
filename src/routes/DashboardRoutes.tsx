@@ -31,6 +31,7 @@ export const DashboardRoutes: React.FC<DashboardRoutesProps> = ({ data }) => {
             partners={data.partners}
             offers={data.offers}
             analytics={data.analytics}
+            onFetchUsers={data.refreshUsers}
           />
         }
       />
@@ -47,6 +48,9 @@ export const DashboardRoutes: React.FC<DashboardRoutesProps> = ({ data }) => {
             onSearchChange={data.setUsersSearch}
             onCityFilterChange={data.setUsersCityFilter}
             onSubFilterChange={data.setUsersSubFilter}
+            onFetchUsers={data.refreshUsers}
+            loading={data.usersLoading}
+            error={data.usersError}
           />
         }
       />

@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useAppDispatch, useAppSelector } from '../store';
 import {
   addDetectedSalons,
@@ -143,10 +144,14 @@ export function useDashboardData() {
     }, 2000);
   };
 
-  const refreshNotifications = () => dispatch(fetchNotifications());
-  const refreshUsers = () => dispatch(fetchUsers());
-  const refreshPartners = () => dispatch(fetchPartners());
-  const refreshOffers = () => dispatch(fetchOffers());
+  const refreshNotifications = useCallback(() => dispatch(fetchNotifications()), [dispatch]);
+  const refreshUsers = useCallback(
+    (params?: { search?: string; city?: string; status?: string }) =>
+      dispatch(fetchUsers(params)),
+    [dispatch]
+  );
+  const refreshPartners = useCallback(() => dispatch(fetchPartners()), [dispatch]);
+  const refreshOffers = useCallback(() => dispatch(fetchOffers()), [dispatch]);
 
   const updateSalonStatus = (id: string, status: DetectedSalonStatus) =>
     dispatch(updateSalonStatusAction({ id, status }));

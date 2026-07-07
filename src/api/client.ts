@@ -8,13 +8,21 @@ type ApiClientConfig = {
   baseUrl: string;
 };
 
+let authTokenGetter: (() => string | null) | null = null;
+
+export const setAuthTokenGetter = (getter: () => string | null) => {
+  authTokenGetter = getter;
+};
+
 export function createApiClient(config: ApiClientConfig) {
   const baseUrl = config.baseUrl.replace(/\/$/, '');
 
   const request = async <T>(path: string, options: ApiRequestOptions = {}): Promise<T> => {
     const url = `${baseUrl}${path}`;
+    const token = authTokenGetter ? authTokenGetter() : null;
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
       ...(options.headers || {}),
     };
 

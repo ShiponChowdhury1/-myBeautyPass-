@@ -10,6 +10,8 @@ type LoginPayload = {
 type AppState = {
   isAuthenticated: boolean;
   adminName: string;
+  adminEmail: string;
+  adminRole: string;
   authToken: string | null;
   isAuthLoading: boolean;
   authError: string | null;
@@ -22,10 +24,17 @@ type AppState = {
   isNotificationDropdownOpen: boolean;
 };
 
+const storedToken = localStorage.getItem('auth_token');
+const storedName = localStorage.getItem('admin_name') || 'Admin User';
+const storedEmail = localStorage.getItem('admin_email') || '';
+const storedRole = localStorage.getItem('admin_role') || 'admin';
+
 const initialState: AppState = {
-  isAuthenticated: false,
-  adminName: 'Admin User',
-  authToken: null,
+  isAuthenticated: !!storedToken,
+  adminName: storedName,
+  adminEmail: storedEmail,
+  adminRole: storedRole,
+  authToken: storedToken,
   isAuthLoading: false,
   authError: null,
   authMode: 'login',
@@ -48,6 +57,13 @@ const appSlice = createSlice({
       state.isAuthenticated = false;
       state.authMode = 'login';
       state.authToken = null;
+      state.adminName = 'Admin User';
+      state.adminEmail = '';
+      state.adminRole = 'admin';
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('admin_name');
+      localStorage.removeItem('admin_email');
+      localStorage.removeItem('admin_role');
     },
     setAdminName(state, action: PayloadAction<string>) {
       state.adminName = action.payload;
@@ -91,9 +107,19 @@ const appSlice = createSlice({
           return;
         }
 
+        const token = action.payload.data?.accessToken || null;
         state.isAuthenticated = true;
-        state.authToken = action.payload.data?.accessToken || null;
-        state.adminName = user?.name || user?.email || 'Admin User';
+        state.authToken = token;
+        state.adminName = user?.name || 'Admin User';
+        state.adminEmail = user?.email || '';
+        state.adminRole = user?.role || 'admin';
+
+        if (token) {
+          localStorage.setItem('auth_token', token);
+        }
+        localStorage.setItem('admin_name', state.adminName);
+        localStorage.setItem('admin_email', state.adminEmail);
+        localStorage.setItem('admin_role', state.adminRole);
       })
       .addMatcher(authApiEndpoints.endpoints.login.matchRejected, (state, action) => {
         state.isAuthLoading = false;

@@ -9,6 +9,8 @@ interface AppShellProps {
   onLogout: () => void;
   notifications: Notification[];
   adminName?: string;
+  adminEmail?: string;
+  adminRole?: string;
   onViewAllNotifications: () => void;
   isSidebarOpen: boolean;
   onSidebarToggle: (open: boolean) => void;
@@ -26,6 +28,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   onLogout,
   notifications,
   adminName,
+  adminEmail,
+  adminRole,
   onViewAllNotifications,
   isSidebarOpen,
   onSidebarToggle,
@@ -56,6 +60,8 @@ export const AppShell: React.FC<AppShellProps> = ({
           onNotificationToggle={onNotificationToggle}
           onViewAllNotifications={onViewAllNotifications}
           adminName={adminName}
+          adminEmail={adminEmail}
+          adminRole={adminRole}
         />
 
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">{children}</div>

@@ -10,6 +10,8 @@ interface HeaderProps {
   onNotificationToggle: (open: boolean) => void;
   onViewAllNotifications: () => void;
   adminName?: string;
+  adminEmail?: string;
+  adminRole?: string;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -19,6 +21,8 @@ export const Header: React.FC<HeaderProps> = ({
   onNotificationToggle,
   onViewAllNotifications,
   adminName = 'Admin User',
+  adminEmail,
+  adminRole,
 }) => {
   return (
     <header className="h-16 bg-white border-bottom border-slate-200 flex items-center justify-between px-3 sm:px-6 shrink-0 z-30">
@@ -113,12 +117,17 @@ export const Header: React.FC<HeaderProps> = ({
             <p className="text-sm font-semibold text-slate-900 leading-none">
               {adminName}
             </p>
-            <p className="text-[10px] text-slate-500 mt-1 uppercase font-bold">
-              Super Admin
+            {adminEmail && (
+              <p className="text-[10px] text-slate-500 mt-0.5 font-light">
+                {adminEmail}
+              </p>
+            )}
+            <p className="text-[10px] text-slate-500 mt-1.5 uppercase font-bold">
+              {adminRole ? adminRole.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase()) : 'Super Admin'}
             </p>
           </div>
           <div className="w-9 h-9 bg-brand-pink/10 text-brand-pink rounded-full flex items-center justify-center font-bold">
-            AD
+            {adminName.trim().charAt(0).toUpperCase()}
           </div>
         </div>
       </div>

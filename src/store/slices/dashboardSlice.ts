@@ -97,10 +97,10 @@ const initialState: DashboardState = {
 
 export const fetchUsers = createAsyncThunk(
   'dashboard/fetchUsers',
-  async (_, { rejectWithValue }) => {
+  async (params: { search?: string; city?: string; status?: string } | undefined, { rejectWithValue }) => {
     try {
-      const response = await usersApi.list();
-      return response.items;
+      const response = await usersApi.list(params);
+      return response.data;
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to load users';
       return rejectWithValue(message);
@@ -326,7 +326,15 @@ const dashboardSlice = createSlice({
       })
       .addCase(fetchUsers.fulfilled, (state, action) => {
         state.usersLoading = false;
-        state.users = action.payload;
+        const rawUsers = action.payload || [];
+        state.users = rawUsers.map((u: any) => ({
+          id: String(u.id),
+          name: u.name,
+          email: u.email,
+          city: u.city,
+          subscriptionStatus: (u.status || 'Free') as SubscriptionStatus,
+          joinedAt: u.joinedAt || new Date().toISOString(),
+        }));
       })
       .addCase(fetchUsers.rejected, (state, action) => {
         state.usersLoading = false;

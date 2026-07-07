@@ -1,4 +1,4 @@
-export { apiClient } from './client';
+export { apiClient, setAuthTokenGetter } from './client';
 export { authApi } from './auth';
 export { notificationsApi } from './notifications';
 export { usersApi } from './users';

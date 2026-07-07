@@ -23,6 +23,9 @@ export function useAuth() {
     isResending,
     isAuthLoading,
     authError,
+    adminName,
+    adminEmail,
+    adminRole,
   } = useAppSelector((state) => state.app);
 
   const login = async (data?: { email: string; password: string }) => {
@@ -110,6 +113,9 @@ export function useAuth() {
     isResending,
     isAuthLoading,
     authError,
+    adminName,
+    adminEmail,
+    adminRole,
     setAuthMode: (mode: AuthMode) => dispatch(setAuthMode(mode)),
     login,
     logout,
