@@ -12,11 +12,12 @@ import type {
   PartnershipRequest,
   RequestStatus,
   Subscription,
+  SubscriptionPlan,
   SubscriptionStatus,
   SystemSettings,
   User,
 } from '../../types';
-import { notificationsApi, offersApi, partnersApi, pendingPartnersApi, settingsApi, usersApi, dashboardApi } from '../../api';
+import { notificationsApi, offersApi, partnersApi, pendingPartnersApi, settingsApi, usersApi, dashboardApi, subscriptionsApi } from '../../api';
 import type { DashboardOverviewData } from '../../api/dashboard';
 import {
   mockAnalytics,
@@ -66,6 +67,13 @@ type DashboardState = {
   notificationsError: string | null;
   requestsLoading: boolean;
   requestsError: string | null;
+  subscriptionPlans: SubscriptionPlan[];
+  monthlyRevenue: number;
+  conversionRate: number;
+  subscriptionInsightsLoading: boolean;
+  subscriptionInsightsError: string | null;
+  subscriptionPlansLoading: boolean;
+  subscriptionPlansError: string | null;
 };
 
 const initialOverview: DashboardOverviewData = {
@@ -136,6 +144,13 @@ const initialState: DashboardState = {
   notificationsError: null,
   requestsLoading: false,
   requestsError: null,
+  subscriptionPlans: [],
+  monthlyRevenue: 0,
+  conversionRate: 0,
+  subscriptionInsightsLoading: false,
+  subscriptionInsightsError: null,
+  subscriptionPlansLoading: false,
+  subscriptionPlansError: null,
 };
 
 export const fetchRequests = createAsyncThunk(
@@ -235,9 +250,73 @@ export const fetchOffers = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const response = await offersApi.list();
-      return response.items;
+      const rawOffers = response.data || [];
+      return rawOffers.map((o: any) => ({
+        id: String(o.id),
+        title: o.offerTitle || '',
+        partnerId: '',
+        partnerName: o.partner || '',
+        discountPercentage: o.discount ?? 0,
+        category: '',
+        validFrom: '',
+        validTo: o.validUntil || '',
+        promoCode: o.code || '',
+        premiumOnly: o.premium?.toUpperCase() === 'PREMIUM ONLY',
+      }));
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to load offers';
+      return rejectWithValue(message);
+    }
+  }
+);
+
+export const fetchSubscriptionInsights = createAsyncThunk(
+  'dashboard/fetchSubscriptionInsights',
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await subscriptionsApi.getInsights();
+      const insightsData = response.data || { monthlyRevenue: 0, premiumConversion: 0, subscriptions: [] };
+      return {
+        monthlyRevenue: insightsData.monthlyRevenue,
+        premiumConversion: insightsData.premiumConversion,
+        subscriptions: (insightsData.subscriptions || []).map((sub: any) => ({
+          id: String(sub.id),
+          userId: '',
+          userName: sub.user || '',
+          plan: sub.plan || '',
+          startDate: sub.startDate || '',
+          endDate: sub.endDate || '',
+          status: sub.status?.toUpperCase() === 'ACTIVE' ? 'Active' as const : 'Expired' as const,
+        })),
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to load subscription insights';
+      return rejectWithValue(message);
+    }
+  }
+);
+
+export const fetchSubscriptionPlans = createAsyncThunk(
+  'dashboard/fetchSubscriptionPlans',
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await subscriptionsApi.getPlans();
+      const rawPlans = response.data || [];
+      return rawPlans.map((plan: any) => ({
+        id: String(plan.id),
+        name: plan.name || '',
+        displayName: plan.display_name || '',
+        price: plan.price || '0.00',
+        currency: plan.currency || 'EUR',
+        billingCycle: plan.billing_cycle || 'monthly',
+        discountText: plan.discount_text || '',
+        features: plan.features || [],
+        isPopular: !!plan.is_popular,
+        themeColor: plan.theme_color || '#FF69B4',
+        isActive: !!plan.is_active,
+      }));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to load subscription plans';
       return rejectWithValue(message);
     }
   }
@@ -533,6 +612,32 @@ const dashboardSlice = createSlice({
       .addCase(handleRequest.rejected, (state, action) => {
         state.requestsLoading = false;
         state.requestsError = (action.payload as string) || 'Failed to process request';
+      })
+      .addCase(fetchSubscriptionInsights.pending, (state) => {
+        state.subscriptionInsightsLoading = true;
+        state.subscriptionInsightsError = null;
+      })
+      .addCase(fetchSubscriptionInsights.fulfilled, (state, action) => {
+        state.subscriptionInsightsLoading = false;
+        state.monthlyRevenue = action.payload.monthlyRevenue;
+        state.conversionRate = action.payload.premiumConversion;
+        state.subscriptions = action.payload.subscriptions;
+      })
+      .addCase(fetchSubscriptionInsights.rejected, (state, action) => {
+        state.subscriptionInsightsLoading = false;
+        state.subscriptionInsightsError = (action.payload as string) || 'Failed to load subscription insights';
+      })
+      .addCase(fetchSubscriptionPlans.pending, (state) => {
+        state.subscriptionPlansLoading = true;
+        state.subscriptionPlansError = null;
+      })
+      .addCase(fetchSubscriptionPlans.fulfilled, (state, action) => {
+        state.subscriptionPlansLoading = false;
+        state.subscriptionPlans = action.payload;
+      })
+      .addCase(fetchSubscriptionPlans.rejected, (state, action) => {
+        state.subscriptionPlansLoading = false;
+        state.subscriptionPlansError = (action.payload as string) || 'Failed to load subscription plans';
       });
   },
 });

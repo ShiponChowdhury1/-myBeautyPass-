@@ -26,10 +26,24 @@ export interface Subscription {
   id: string;
   userId: string;
   userName: string;
-  plan: 'Monthly' | 'Yearly';
+  plan: string;
   startDate: string;
   endDate: string;
   status: 'Active' | 'Expired';
+}
+
+export interface SubscriptionPlan {
+  id: string;
+  name: string;
+  displayName: string;
+  price: string;
+  currency: string;
+  billingCycle: string;
+  discountText: string;
+  features: string[];
+  isPopular: boolean;
+  themeColor: string;
+  isActive: boolean;
 }
 
 // ========================================

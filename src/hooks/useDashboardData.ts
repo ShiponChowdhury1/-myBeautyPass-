@@ -14,6 +14,8 @@ import {
   fetchRequests,
   fetchUsers,
   fetchDashboardOverview,
+  fetchSubscriptionInsights,
+  fetchSubscriptionPlans,
   handleOfferSubmit as handleOfferSubmitAction,
   handleRequest as handleRequestAction,
   ignoreSalon as ignoreSalonAction,
@@ -84,6 +86,13 @@ export function useDashboardData() {
     overview,
     overviewLoading,
     overviewError,
+    subscriptionPlans,
+    monthlyRevenue,
+    conversionRate,
+    subscriptionInsightsLoading,
+    subscriptionInsightsError,
+    subscriptionPlansLoading,
+    subscriptionPlansError,
   } = useAppSelector((state) => state.dashboard);
 
   const deleteUser = (id: string) => dispatch(deleteUserAction(id));
@@ -161,6 +170,8 @@ export function useDashboardData() {
   const refreshOffers = useCallback(() => dispatch(fetchOffers()), [dispatch]);
   const refreshRequests = useCallback(() => dispatch(fetchRequests()), [dispatch]);
   const refreshDashboardOverview = useCallback(() => dispatch(fetchDashboardOverview()), [dispatch]);
+  const refreshSubscriptionInsights = useCallback(() => dispatch(fetchSubscriptionInsights()), [dispatch]);
+  const refreshSubscriptionPlans = useCallback(() => dispatch(fetchSubscriptionPlans()), [dispatch]);
 
   const updateSalonStatus = (id: string, status: DetectedSalonStatus) =>
     dispatch(updateSalonStatusAction({ id, status }));
@@ -197,6 +208,13 @@ export function useDashboardData() {
     overview,
     overviewLoading,
     overviewError,
+    subscriptionPlans,
+    monthlyRevenue,
+    conversionRate,
+    subscriptionInsightsLoading,
+    subscriptionInsightsError,
+    subscriptionPlansLoading,
+    subscriptionPlansError,
     usersSearch,
     usersCityFilter,
     usersSubFilter,
@@ -237,5 +255,7 @@ export function useDashboardData() {
     refreshOffers,
     refreshRequests,
     refreshDashboardOverview,
+    refreshSubscriptionInsights,
+    refreshSubscriptionPlans,
   };
 }

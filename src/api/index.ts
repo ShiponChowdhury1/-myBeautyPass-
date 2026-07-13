@@ -7,3 +7,5 @@ export { pendingPartnersApi } from './pendingPartners';
 export { offersApi } from './offers';
 export { settingsApi } from './settings';
 export { dashboardApi } from './dashboard';
+export { subscriptionsApi } from './subscriptions';
+

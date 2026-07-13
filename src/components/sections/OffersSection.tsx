@@ -1,5 +1,5 @@
-import React from 'react';
-import { Plus, Edit, Trash2 } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { Plus, Edit, Trash2, Loader2, AlertCircle } from 'lucide-react';
 import { Modal, PageHeader } from '../common';
 import { Offer, OfferInput, Partner } from '../../types';
 import { cn } from '../../lib/utils';
@@ -13,6 +13,9 @@ interface OffersProps {
   editingOfferId: string | null;
   onOpenOfferModal: (offerId: string | null) => void;
   onCloseOfferModal: () => void;
+  onFetchOffers: () => void;
+  loading?: boolean;
+  error?: string | null;
 }
 
 export const OffersSection: React.FC<OffersProps> = ({
@@ -24,7 +27,14 @@ export const OffersSection: React.FC<OffersProps> = ({
   editingOfferId,
   onOpenOfferModal,
   onCloseOfferModal,
+  onFetchOffers,
+  loading = false,
+  error = null,
 }) => {
+  useEffect(() => {
+    onFetchOffers();
+  }, [onFetchOffers]);
+
   const editingOffer = offers.find((offer) => offer.id === editingOfferId) || null;
 
   const handleOfferSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -71,6 +81,20 @@ export const OffersSection: React.FC<OffersProps> = ({
         </button>
       </div>
 
+      {loading && (
+        <div className="flex items-center justify-center py-16">
+          <Loader2 className="w-8 h-8 text-brand-pink animate-spin" />
+        </div>
+      )}
+
+      {error && !loading && (
+        <div className="flex items-center gap-3 p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-sm">
+          <AlertCircle className="w-5 h-5 flex-shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {!loading && !error && (
       <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left border-collapse">
@@ -143,6 +167,7 @@ export const OffersSection: React.FC<OffersProps> = ({
           </table>
         </div>
       </div>
+      )}
 
       <Modal
         isOpen={isOfferModalOpen}

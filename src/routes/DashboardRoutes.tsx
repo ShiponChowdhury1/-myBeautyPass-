@@ -90,12 +90,29 @@ export const DashboardRoutes: React.FC<DashboardRoutesProps> = ({ data }) => {
             editingOfferId={data.editingOfferId}
             onOpenOfferModal={data.openOfferModal}
             onCloseOfferModal={data.closeOfferModal}
+            onFetchOffers={data.refreshOffers}
+            loading={data.offersLoading}
+            error={data.offersError}
           />
         }
       />
       <Route
         path={APP_ROUTES.subscriptions}
-        element={<SubscriptionsSection subscriptions={data.subscriptions} analytics={data.analytics} />}
+        element={
+          <SubscriptionsSection
+            subscriptions={data.subscriptions}
+            analytics={data.analytics}
+            subscriptionPlans={data.subscriptionPlans}
+            monthlyRevenue={data.monthlyRevenue}
+            conversionRate={data.conversionRate}
+            loadingInsights={data.subscriptionInsightsLoading}
+            errorInsights={data.subscriptionInsightsError}
+            loadingPlans={data.subscriptionPlansLoading}
+            errorPlans={data.subscriptionPlansError}
+            onFetchInsights={data.refreshSubscriptionInsights}
+            onFetchPlans={data.refreshSubscriptionPlans}
+          />
+        }
       />
       <Route
         path={APP_ROUTES.notifications}
