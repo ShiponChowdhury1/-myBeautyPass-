@@ -16,7 +16,8 @@ import type {
   SystemSettings,
   User,
 } from '../../types';
-import { notificationsApi, offersApi, partnersApi, settingsApi, usersApi } from '../../api';
+import { notificationsApi, offersApi, partnersApi, pendingPartnersApi, settingsApi, usersApi, dashboardApi } from '../../api';
+import type { DashboardOverviewData } from '../../api/dashboard';
 import {
   mockAnalytics,
   mockDetectedSalons,
@@ -50,6 +51,9 @@ type DashboardState = {
   selectedSalonId: string | null;
   settingsTab: string;
   settingsDraft: SystemSettings;
+  overview: DashboardOverviewData;
+  overviewLoading: boolean;
+  overviewError: string | null;
   usersLoading: boolean;
   usersError: string | null;
   partnersLoading: boolean;
@@ -60,6 +64,40 @@ type DashboardState = {
   settingsError: string | null;
   notificationsLoading: boolean;
   notificationsError: string | null;
+  requestsLoading: boolean;
+  requestsError: string | null;
+};
+
+const initialOverview: DashboardOverviewData = {
+  cards: {
+    totalUsers: mockUsers.length,
+    totalPartners: mockPartners.length,
+    activeOffers: mockOffers.length,
+    premiumUsers: mockUsers.filter((u) => u.subscriptionStatus === 'Premium').length,
+  },
+  cardTrends: {
+    totalUsers: { value: 12, label: '+12%', isPositive: true },
+    totalPartners: { value: 5, label: '+5%', isPositive: true },
+    activeOffers: { value: 2, label: '-2%', isPositive: false },
+    premiumUsers: { value: 18, label: '+18%', isPositive: true },
+  },
+  userGrowth: mockAnalytics.map((a) => ({ date: a.date, count: a.newUsers })),
+  activeUsers: mockAnalytics.map((a) => ({ date: a.date, count: a.activeUsers })),
+  recentActivity: [
+    {
+      type: 'user',
+      message: 'New user registered: Sarah Connor',
+      user_id: 1,
+      city: 'New York',
+      created_at: new Date().toISOString(),
+    },
+  ],
+  topPartners: mockPartners.slice(0, 3).map((p, idx) => ({
+    id: idx + 1,
+    name: p.businessName,
+    redemptions: p.metrics.redemptions,
+    status: p.status,
+  })),
 };
 
 const initialState: DashboardState = {
@@ -83,6 +121,9 @@ const initialState: DashboardState = {
   selectedSalonId: null,
   settingsTab: 'Profile',
   settingsDraft: mockSystemSettings,
+  overview: initialOverview,
+  overviewLoading: false,
+  overviewError: null,
   usersLoading: false,
   usersError: null,
   partnersLoading: false,
@@ -93,7 +134,48 @@ const initialState: DashboardState = {
   settingsError: null,
   notificationsLoading: false,
   notificationsError: null,
+  requestsLoading: false,
+  requestsError: null,
 };
+
+export const fetchRequests = createAsyncThunk(
+  'dashboard/fetchRequests',
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await pendingPartnersApi.list();
+      const rawRequests = response.data || [];
+      return rawRequests.map((r: any) => ({
+        id: String(r.userId),
+        businessName: r.profile?.brandName || r.profile?.serviceProviderName || '',
+        contactName: r.profile?.contactPersonName || '',
+        city: r.profile?.cityLocation || '',
+        phone: r.profile?.phoneNumber || '',
+        email: r.email || '',
+        status: r.approvalStatus === 'pending' ? 'Pending' as const
+              : r.approvalStatus === 'approved' ? 'Approved' as const
+              : 'Rejected' as const,
+        submittedAt: r.createdAt || new Date().toISOString(),
+      }));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to load requests';
+      return rejectWithValue(message);
+    }
+  }
+);
+
+export const handleRequest = createAsyncThunk(
+  'dashboard/handleRequest',
+  async (payload: { id: string; status: RequestStatus }, { rejectWithValue }) => {
+    try {
+      const action = payload.status === 'Approved' ? 'approve' : 'reject';
+      await pendingPartnersApi.approveReject(Number(payload.id), action);
+      return payload;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to process request';
+      return rejectWithValue(message);
+    }
+  }
+);
 
 export const fetchUsers = createAsyncThunk(
   'dashboard/fetchUsers',
@@ -108,12 +190,39 @@ export const fetchUsers = createAsyncThunk(
   }
 );
 
+export const fetchDashboardOverview = createAsyncThunk(
+  'dashboard/fetchOverview',
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await dashboardApi.getOverview();
+      return response.data;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to load dashboard overview';
+      return rejectWithValue(message);
+    }
+  }
+);
+
 export const fetchPartners = createAsyncThunk(
   'dashboard/fetchPartners',
   async (_, { rejectWithValue }) => {
     try {
       const response = await partnersApi.list();
-      return response.items;
+      const rawPartners = response.data || [];
+      return rawPartners.map((p: any) => ({
+        id: String(p.id),
+        businessName: p.businessName,
+        contactName: p.ownerName,
+        city: p.city,
+        phone: '',
+        email: '',
+        status: (p.status || 'Active') as PartnerStatus,
+        metrics: {
+          clicks: p.performance?.clicks ?? 0,
+          favorites: 0,
+          redemptions: p.performance?.used ?? 0,
+        },
+      }));
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to load partners';
       return rejectWithValue(message);
@@ -179,27 +288,6 @@ const dashboardSlice = createSlice({
     togglePartnerStatus(state, action: PayloadAction<{ id: string; status: PartnerStatus }>) {
       state.partners = state.partners.map((partner) =>
         partner.id === action.payload.id ? { ...partner, status: action.payload.status } : partner
-      );
-    },
-    handleRequest(state, action: PayloadAction<{ id: string; status: RequestStatus }>) {
-      const request = state.requests.find((req) => req.id === action.payload.id);
-
-      if (action.payload.status === 'Approved' && request) {
-        const newPartner: Partner = {
-          id: `p${Date.now()}`,
-          businessName: request.businessName,
-          contactName: request.contactName,
-          city: request.city,
-          phone: request.phone,
-          email: request.email,
-          status: 'Active',
-          metrics: { clicks: 0, favorites: 0, redemptions: 0 },
-        };
-        state.partners = [...state.partners, newPartner];
-      }
-
-      state.requests = state.requests.map((req) =>
-        req.id === action.payload.id ? { ...req, status: action.payload.status } : req
       );
     },
     handleOfferSubmit(state, action: PayloadAction<{ data: OfferInput; isEdit: boolean }>) {
@@ -320,6 +408,20 @@ const dashboardSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(fetchDashboardOverview.pending, (state) => {
+        state.overviewLoading = true;
+        state.overviewError = null;
+      })
+      .addCase(fetchDashboardOverview.fulfilled, (state, action) => {
+        state.overviewLoading = false;
+        if (action.payload) {
+          state.overview = action.payload;
+        }
+      })
+      .addCase(fetchDashboardOverview.rejected, (state, action) => {
+        state.overviewLoading = false;
+        state.overviewError = (action.payload as string) || 'Failed to load dashboard overview';
+      })
       .addCase(fetchUsers.pending, (state) => {
         state.usersLoading = true;
         state.usersError = null;
@@ -388,6 +490,49 @@ const dashboardSlice = createSlice({
       .addCase(fetchNotifications.rejected, (state, action) => {
         state.notificationsLoading = false;
         state.notificationsError = (action.payload as string) || 'Failed to load notifications';
+      })
+      .addCase(fetchRequests.pending, (state) => {
+        state.requestsLoading = true;
+        state.requestsError = null;
+      })
+      .addCase(fetchRequests.fulfilled, (state, action) => {
+        state.requestsLoading = false;
+        state.requests = action.payload;
+      })
+      .addCase(fetchRequests.rejected, (state, action) => {
+        state.requestsLoading = false;
+        state.requestsError = (action.payload as string) || 'Failed to load requests';
+      })
+      .addCase(handleRequest.pending, (state) => {
+        state.requestsLoading = true;
+        state.requestsError = null;
+      })
+      .addCase(handleRequest.fulfilled, (state, action) => {
+        state.requestsLoading = false;
+        const { id, status } = action.payload;
+        const request = state.requests.find((req) => req.id === id);
+
+        if (status === 'Approved' && request) {
+          const newPartner: Partner = {
+            id: `p${Date.now()}`,
+            businessName: request.businessName,
+            contactName: request.contactName,
+            city: request.city,
+            phone: request.phone,
+            email: request.email,
+            status: 'Active',
+            metrics: { clicks: 0, favorites: 0, redemptions: 0 },
+          };
+          state.partners = [...state.partners, newPartner];
+        }
+
+        state.requests = state.requests.map((req) =>
+          req.id === id ? { ...req, status } : req
+        );
+      })
+      .addCase(handleRequest.rejected, (state, action) => {
+        state.requestsLoading = false;
+        state.requestsError = (action.payload as string) || 'Failed to process request';
       });
   },
 });
@@ -397,7 +542,6 @@ export const {
   togglePremium,
   deletePartner,
   togglePartnerStatus,
-  handleRequest,
   handleOfferSubmit,
   deleteOffer,
   sendNotification,

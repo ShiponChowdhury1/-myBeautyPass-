@@ -11,7 +11,9 @@ import {
   fetchOffers,
   fetchPartners,
   fetchNotifications,
+  fetchRequests,
   fetchUsers,
+  fetchDashboardOverview,
   handleOfferSubmit as handleOfferSubmitAction,
   handleRequest as handleRequestAction,
   ignoreSalon as ignoreSalonAction,
@@ -65,6 +67,8 @@ export function useDashboardData() {
     partnersError,
     offersLoading,
     offersError,
+    requestsLoading,
+    requestsError,
     settingsSaving,
     settingsError,
     usersSearch,
@@ -77,6 +81,9 @@ export function useDashboardData() {
     selectedSalonId,
     settingsTab,
     settingsDraft,
+    overview,
+    overviewLoading,
+    overviewError,
   } = useAppSelector((state) => state.dashboard);
 
   const deleteUser = (id: string) => dispatch(deleteUserAction(id));
@@ -152,6 +159,8 @@ export function useDashboardData() {
   );
   const refreshPartners = useCallback(() => dispatch(fetchPartners()), [dispatch]);
   const refreshOffers = useCallback(() => dispatch(fetchOffers()), [dispatch]);
+  const refreshRequests = useCallback(() => dispatch(fetchRequests()), [dispatch]);
+  const refreshDashboardOverview = useCallback(() => dispatch(fetchDashboardOverview()), [dispatch]);
 
   const updateSalonStatus = (id: string, status: DetectedSalonStatus) =>
     dispatch(updateSalonStatusAction({ id, status }));
@@ -180,9 +189,14 @@ export function useDashboardData() {
     partnersError,
     offersLoading,
     offersError,
+    requestsLoading,
+    requestsError,
     setSystemSettings: (settings: SystemSettings) => dispatch(saveSystemSettings(settings)),
     settingsSaving,
     settingsError,
+    overview,
+    overviewLoading,
+    overviewError,
     usersSearch,
     usersCityFilter,
     usersSubFilter,
@@ -221,5 +235,7 @@ export function useDashboardData() {
     refreshUsers,
     refreshPartners,
     refreshOffers,
+    refreshRequests,
+    refreshDashboardOverview,
   };
 }

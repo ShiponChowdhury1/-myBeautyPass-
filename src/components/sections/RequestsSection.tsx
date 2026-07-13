@@ -1,17 +1,28 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { PageHeader } from '../common';
 import { PartnershipRequest, RequestStatus } from '../../types';
 import { cn } from '../../lib/utils';
+import { Loader2, AlertCircle } from 'lucide-react';
 
 interface RequestsProps {
   requests: PartnershipRequest[];
   onHandleRequest: (id: string, status: RequestStatus) => void;
+  onFetchRequests: () => void;
+  loading?: boolean;
+  error?: string | null;
 }
 
 export const RequestsSection: React.FC<RequestsProps> = ({
   requests,
   onHandleRequest,
+  onFetchRequests,
+  loading = false,
+  error = null,
 }) => {
+  useEffect(() => {
+    onFetchRequests();
+  }, [onFetchRequests]);
+
   return (
     <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
       <PageHeader
@@ -19,6 +30,20 @@ export const RequestsSection: React.FC<RequestsProps> = ({
         description="Review and process new partnership applications from businesses."
       />
 
+      {loading && (
+        <div className="flex items-center justify-center py-16">
+          <Loader2 className="w-8 h-8 text-brand-pink animate-spin" />
+        </div>
+      )}
+
+      {error && !loading && (
+        <div className="flex items-center gap-3 p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-sm">
+          <AlertCircle className="w-5 h-5 flex-shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {!loading && !error && (
       <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left border-collapse">
@@ -92,6 +117,7 @@ export const RequestsSection: React.FC<RequestsProps> = ({
           </table>
         </div>
       </div>
+      )}
     </div>
   );
 };

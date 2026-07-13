@@ -27,11 +27,10 @@ export const DashboardRoutes: React.FC<DashboardRoutesProps> = ({ data }) => {
         path={APP_ROUTES.dashboard}
         element={
           <DashboardSection
-            users={data.users}
-            partners={data.partners}
-            offers={data.offers}
-            analytics={data.analytics}
-            onFetchUsers={data.refreshUsers}
+            overview={data.overview}
+            loading={data.overviewLoading}
+            error={data.overviewError}
+            onFetchOverview={data.refreshDashboardOverview}
           />
         }
       />
@@ -61,12 +60,23 @@ export const DashboardRoutes: React.FC<DashboardRoutesProps> = ({ data }) => {
             partners={data.partners}
             onDeletePartner={data.deletePartner}
             onTogglePartnerStatus={data.togglePartnerStatus}
+            onFetchPartners={data.refreshPartners}
+            loading={data.partnersLoading}
+            error={data.partnersError}
           />
         }
       />
       <Route
         path={APP_ROUTES.requests}
-        element={<RequestsSection requests={data.requests} onHandleRequest={data.handleRequest} />}
+        element={
+          <RequestsSection
+            requests={data.requests}
+            onHandleRequest={data.handleRequest}
+            onFetchRequests={data.refreshRequests}
+            loading={data.requestsLoading}
+            error={data.requestsError}
+          />
+        }
       />
       <Route
         path={APP_ROUTES.offers}

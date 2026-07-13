@@ -1,5 +1,5 @@
-import React from 'react';
-import { CheckCircle, XCircle, Trash2 } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { CheckCircle, XCircle, Trash2, Loader2, AlertCircle } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { PageHeader } from '../common';
 import { Partner, PartnerStatus } from '../../types';
@@ -8,13 +8,23 @@ interface PartnersProps {
   partners: Partner[];
   onDeletePartner: (id: string) => void;
   onTogglePartnerStatus: (id: string, status: PartnerStatus) => void;
+  onFetchPartners: () => void;
+  loading?: boolean;
+  error?: string | null;
 }
 
 export const PartnersSection: React.FC<PartnersProps> = ({
   partners,
   onDeletePartner,
   onTogglePartnerStatus,
+  onFetchPartners,
+  loading = false,
+  error = null,
 }) => {
+  useEffect(() => {
+    onFetchPartners();
+  }, [onFetchPartners]);
+
   return (
     <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
       <PageHeader
@@ -22,6 +32,20 @@ export const PartnersSection: React.FC<PartnersProps> = ({
         description="Manage your business partnerships and monitor their performance metrics."
       />
 
+      {loading && (
+        <div className="flex items-center justify-center py-16">
+          <Loader2 className="w-8 h-8 text-brand-pink animate-spin" />
+        </div>
+      )}
+
+      {error && !loading && (
+        <div className="flex items-center gap-3 p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-sm">
+          <AlertCircle className="w-5 h-5 flex-shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {!loading && !error && (
       <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left border-collapse">
@@ -123,6 +147,7 @@ export const PartnersSection: React.FC<PartnersProps> = ({
           </table>
         </div>
       </div>
+      )}
     </div>
   );
 };
