@@ -30,6 +30,8 @@ export {
 	fetchDashboardOverview,
 	fetchSubscriptionInsights,
 	fetchSubscriptionPlans,
+	fetchDetectedSalons,
+	updateSubscriptionPlan,
 	handleOfferSubmit,
 	handleRequest,
 	ignoreSalon,

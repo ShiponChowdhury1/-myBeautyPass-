@@ -111,6 +111,7 @@ export const DashboardRoutes: React.FC<DashboardRoutesProps> = ({ data }) => {
             errorPlans={data.subscriptionPlansError}
             onFetchInsights={data.refreshSubscriptionInsights}
             onFetchPlans={data.refreshSubscriptionPlans}
+            onUpdatePlan={data.updatePlan}
           />
         }
       />
@@ -139,6 +140,9 @@ export const DashboardRoutes: React.FC<DashboardRoutesProps> = ({ data }) => {
             selectedSalonId={data.selectedSalonId}
             onOpenSalonDetails={data.openSalonDetails}
             onCloseSalonDetails={data.closeSalonDetails}
+            onFetchDetectedSalons={data.refreshDetectedSalons}
+            loading={data.detectedSalonsLoading}
+            error={data.detectedSalonsError}
           />
         }
       />

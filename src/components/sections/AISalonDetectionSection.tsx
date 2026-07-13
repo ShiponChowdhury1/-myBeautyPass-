@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   Cpu,
   Eye,
@@ -10,6 +10,8 @@ import {
   MapPin,
   Phone,
   Globe,
+  Loader2,
+  AlertCircle,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Modal, PageHeader } from '../common';
@@ -26,6 +28,9 @@ interface AISalonDetectionProps {
   selectedSalonId: string | null;
   onOpenSalonDetails: (salonId: string) => void;
   onCloseSalonDetails: () => void;
+  onFetchDetectedSalons: () => void;
+  loading?: boolean;
+  error?: string | null;
 }
 
 export const AISalonDetectionSection: React.FC<AISalonDetectionProps> = ({
@@ -39,7 +44,14 @@ export const AISalonDetectionSection: React.FC<AISalonDetectionProps> = ({
   selectedSalonId,
   onOpenSalonDetails,
   onCloseSalonDetails,
+  onFetchDetectedSalons,
+  loading = false,
+  error = null,
 }) => {
+  useEffect(() => {
+    onFetchDetectedSalons();
+  }, [onFetchDetectedSalons]);
+
   const selectedSalon =
     detectedSalons.find((salon) => salon.id === selectedSalonId) || null;
 
@@ -62,6 +74,21 @@ export const AISalonDetectionSection: React.FC<AISalonDetectionProps> = ({
           {isScanning ? 'Scanning for Salons...' : 'Scan for New Salons'}
         </button>
       </div>
+
+      {loading && (
+        <div className="flex items-center justify-center py-16">
+          <Loader2 className="w-8 h-8 text-brand-pink animate-spin" />
+        </div>
+      )}
+
+      {error && !loading && (
+        <div className="flex items-center gap-3 p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-sm">
+          <AlertCircle className="w-5 h-5 flex-shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {!loading && !error && (
 
       <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
@@ -187,6 +214,7 @@ export const AISalonDetectionSection: React.FC<AISalonDetectionProps> = ({
           </table>
         </div>
       </div>
+      )}
 
       {/* Salon Details Modal */}
       <Modal

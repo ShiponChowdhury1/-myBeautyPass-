@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
-import { TrendingUp, Loader2, AlertCircle, Check } from 'lucide-react';
-import { PageHeader } from '../common';
+import React, { useEffect, useState } from 'react';
+import { TrendingUp, Loader2, AlertCircle, Check, Edit } from 'lucide-react';
+import { Modal, PageHeader } from '../common';
 import { Subscription, AnalyticsData, SubscriptionPlan } from '../../types';
 import { cn } from '../../lib/utils';
 
@@ -16,6 +16,7 @@ interface SubscriptionsProps {
   errorPlans?: string | null;
   onFetchInsights: () => void;
   onFetchPlans: () => void;
+  onUpdatePlan: (payload: { id: string; price: string; discountText: string; isPopular: boolean }) => void;
 }
 
 export const SubscriptionsSection: React.FC<SubscriptionsProps> = ({
@@ -30,11 +31,15 @@ export const SubscriptionsSection: React.FC<SubscriptionsProps> = ({
   errorPlans = null,
   onFetchInsights,
   onFetchPlans,
+  onUpdatePlan,
 }) => {
   useEffect(() => {
     onFetchInsights();
     onFetchPlans();
   }, [onFetchInsights, onFetchPlans]);
+
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
 
   return (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
@@ -171,10 +176,21 @@ export const SubscriptionsSection: React.FC<SubscriptionsProps> = ({
                 )}
               >
                 {plan.isPopular && (
-                  <span className="absolute -top-3 right-6 px-3 py-1 bg-brand-pink text-white text-[10px] font-bold uppercase rounded-full tracking-wider">
+                  <span className="absolute -top-3 right-12 px-3 py-1 bg-brand-pink text-white text-[10px] font-bold uppercase rounded-full tracking-wider">
                     Popular
                   </span>
                 )}
+
+                <button
+                  onClick={() => {
+                    setSelectedPlan(plan);
+                    setIsEditModalOpen(true);
+                  }}
+                  className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-brand-pink rounded-lg hover:bg-brand-pink/5 transition-colors"
+                  title="Edit Plan"
+                >
+                  <Edit className="w-4 h-4" />
+                </button>
                 
                 <div className="space-y-2">
                   <span
@@ -207,6 +223,90 @@ export const SubscriptionsSection: React.FC<SubscriptionsProps> = ({
           </div>
         )}
       </div>
+
+      <Modal
+        isOpen={isEditModalOpen}
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setSelectedPlan(null);
+        }}
+        title={`Edit Plan - ${selectedPlan?.displayName}`}
+      >
+        {selectedPlan && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const formData = new FormData(e.currentTarget);
+              onUpdatePlan({
+                id: selectedPlan.id,
+                price: String(formData.get('price') || ''),
+                discountText: String(formData.get('discountText') || ''),
+                isPopular: formData.get('isPopular') === 'on',
+              });
+              setIsEditModalOpen(false);
+              setSelectedPlan(null);
+            }}
+            className="space-y-4"
+          >
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">
+                Price (€)
+              </label>
+              <input
+                name="price"
+                type="text"
+                required
+                defaultValue={selectedPlan.price}
+                placeholder="e.g. 29.90"
+                className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-brand-pink/50 text-slate-800"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">
+                Discount Text
+              </label>
+              <input
+                name="discountText"
+                type="text"
+                required
+                defaultValue={selectedPlan.discountText}
+                placeholder="e.g. Up To 20% discount"
+                className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-brand-pink/50 text-slate-800"
+              />
+            </div>
+            <div className="flex items-center">
+              <input
+                type="checkbox"
+                name="isPopular"
+                id="isPopularPlan"
+                defaultChecked={selectedPlan.isPopular}
+                className="w-4 h-4 text-brand-pink rounded border-slate-300"
+              />
+              <label htmlFor="isPopularPlan" className="ml-2 text-sm text-slate-600 font-semibold">
+                Mark as Popular
+              </label>
+            </div>
+            <div className="flex gap-3 mt-6">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsEditModalOpen(false);
+                  setSelectedPlan(null);
+                }}
+                className="flex-1 py-2 bg-slate-100 text-slate-600 font-semibold rounded-lg hover:bg-slate-200 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="flex-1 py-2 bg-brand-pink text-white font-semibold rounded-lg hover:bg-brand-pink/90 transition-colors"
+              >
+                Save Changes
+              </button>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   );
 };

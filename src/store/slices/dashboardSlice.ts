@@ -17,7 +17,7 @@ import type {
   SystemSettings,
   User,
 } from '../../types';
-import { notificationsApi, offersApi, partnersApi, pendingPartnersApi, settingsApi, usersApi, dashboardApi, subscriptionsApi } from '../../api';
+import { notificationsApi, offersApi, partnersApi, pendingPartnersApi, settingsApi, usersApi, dashboardApi, subscriptionsApi, aiSalonDetectionApi } from '../../api';
 import type { DashboardOverviewData } from '../../api/dashboard';
 import {
   mockAnalytics,
@@ -74,6 +74,8 @@ type DashboardState = {
   subscriptionInsightsError: string | null;
   subscriptionPlansLoading: boolean;
   subscriptionPlansError: string | null;
+  detectedSalonsLoading: boolean;
+  detectedSalonsError: string | null;
 };
 
 const initialOverview: DashboardOverviewData = {
@@ -151,6 +153,8 @@ const initialState: DashboardState = {
   subscriptionInsightsError: null,
   subscriptionPlansLoading: false,
   subscriptionPlansError: null,
+  detectedSalonsLoading: false,
+  detectedSalonsError: null,
 };
 
 export const fetchRequests = createAsyncThunk(
@@ -317,6 +321,73 @@ export const fetchSubscriptionPlans = createAsyncThunk(
       }));
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to load subscription plans';
+      return rejectWithValue(message);
+    }
+  }
+);
+
+export const updateSubscriptionPlan = createAsyncThunk(
+  'dashboard/updateSubscriptionPlan',
+  async (
+    payload: { id: string; price: string; discountText: string; isPopular: boolean },
+    { rejectWithValue }
+  ) => {
+    try {
+      const response = await subscriptionsApi.updatePlan(payload.id, {
+        price: payload.price,
+        discount_text: payload.discountText,
+        is_popular: payload.isPopular,
+      });
+      const plan = response.data;
+      return {
+        id: String(plan.id),
+        name: plan.name || '',
+        displayName: plan.display_name || '',
+        price: plan.price || '0.00',
+        currency: plan.currency || 'EUR',
+        billingCycle: plan.billing_cycle || 'monthly',
+        discountText: plan.discount_text || '',
+        features: plan.features || [],
+        isPopular: !!plan.is_popular,
+        themeColor: plan.theme_color || '#FF69B4',
+        isActive: !!plan.is_active,
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to update plan';
+      return rejectWithValue(message);
+    }
+  }
+);
+
+export const fetchDetectedSalons = createAsyncThunk(
+  'dashboard/fetchDetectedSalons',
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await aiSalonDetectionApi.list();
+      const rawSalons = response.data || [];
+      return rawSalons.map((salon: any) => {
+        let mappedStatus: DetectedSalonStatus = 'New';
+        const rawStatus = String(salon.status || '').toLowerCase();
+        if (rawStatus === 'new') mappedStatus = 'New';
+        else if (rawStatus === 'contacted') mappedStatus = 'Contacted';
+        else if (rawStatus === 'invited') mappedStatus = 'Invited';
+        else if (rawStatus === 'partnered') mappedStatus = 'Partnered';
+        
+        return {
+          id: String(salon.id),
+          name: salon.salonName || '',
+          city: salon.city || '',
+          address: salon.address || '',
+          phone: salon.phone || '',
+          website: salon.website || '',
+          rating: salon.rating ?? 0,
+          detectionDate: salon.detected || '',
+          status: mappedStatus,
+          notes: '',
+        };
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to load detected salons';
       return rejectWithValue(message);
     }
   }
@@ -638,6 +709,33 @@ const dashboardSlice = createSlice({
       .addCase(fetchSubscriptionPlans.rejected, (state, action) => {
         state.subscriptionPlansLoading = false;
         state.subscriptionPlansError = (action.payload as string) || 'Failed to load subscription plans';
+      })
+      .addCase(updateSubscriptionPlan.pending, (state) => {
+        state.subscriptionPlansLoading = true;
+        state.subscriptionPlansError = null;
+      })
+      .addCase(updateSubscriptionPlan.fulfilled, (state, action) => {
+        state.subscriptionPlansLoading = false;
+        const updatedPlan = action.payload;
+        state.subscriptionPlans = state.subscriptionPlans.map((plan) =>
+          plan.id === updatedPlan.id ? updatedPlan : plan
+        );
+      })
+      .addCase(updateSubscriptionPlan.rejected, (state, action) => {
+        state.subscriptionPlansLoading = false;
+        state.subscriptionPlansError = (action.payload as string) || 'Failed to update plan';
+      })
+      .addCase(fetchDetectedSalons.pending, (state) => {
+        state.detectedSalonsLoading = true;
+        state.detectedSalonsError = null;
+      })
+      .addCase(fetchDetectedSalons.fulfilled, (state, action) => {
+        state.detectedSalonsLoading = false;
+        state.detectedSalons = action.payload;
+      })
+      .addCase(fetchDetectedSalons.rejected, (state, action) => {
+        state.detectedSalonsLoading = false;
+        state.detectedSalonsError = (action.payload as string) || 'Failed to load detected salons';
       });
   },
 });

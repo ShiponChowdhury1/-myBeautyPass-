@@ -16,6 +16,8 @@ import {
   fetchDashboardOverview,
   fetchSubscriptionInsights,
   fetchSubscriptionPlans,
+  updateSubscriptionPlan,
+  fetchDetectedSalons,
   handleOfferSubmit as handleOfferSubmitAction,
   handleRequest as handleRequestAction,
   ignoreSalon as ignoreSalonAction,
@@ -93,6 +95,8 @@ export function useDashboardData() {
     subscriptionInsightsError,
     subscriptionPlansLoading,
     subscriptionPlansError,
+    detectedSalonsLoading,
+    detectedSalonsError,
   } = useAppSelector((state) => state.dashboard);
 
   const deleteUser = (id: string) => dispatch(deleteUserAction(id));
@@ -172,6 +176,7 @@ export function useDashboardData() {
   const refreshDashboardOverview = useCallback(() => dispatch(fetchDashboardOverview()), [dispatch]);
   const refreshSubscriptionInsights = useCallback(() => dispatch(fetchSubscriptionInsights()), [dispatch]);
   const refreshSubscriptionPlans = useCallback(() => dispatch(fetchSubscriptionPlans()), [dispatch]);
+  const refreshDetectedSalons = useCallback(() => dispatch(fetchDetectedSalons()), [dispatch]);
 
   const updateSalonStatus = (id: string, status: DetectedSalonStatus) =>
     dispatch(updateSalonStatusAction({ id, status }));
@@ -215,6 +220,8 @@ export function useDashboardData() {
     subscriptionInsightsError,
     subscriptionPlansLoading,
     subscriptionPlansError,
+    detectedSalonsLoading,
+    detectedSalonsError,
     usersSearch,
     usersCityFilter,
     usersSubFilter,
@@ -241,6 +248,8 @@ export function useDashboardData() {
     togglePremium,
     deletePartner,
     togglePartnerStatus,
+    updatePlan: (payload: { id: string; price: string; discountText: string; isPopular: boolean }) =>
+      dispatch(updateSubscriptionPlan(payload)),
     handleRequest,
     handleOfferSubmit,
     deleteOffer,
@@ -257,5 +266,6 @@ export function useDashboardData() {
     refreshDashboardOverview,
     refreshSubscriptionInsights,
     refreshSubscriptionPlans,
+    refreshDetectedSalons,
   };
 }

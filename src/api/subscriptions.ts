@@ -51,4 +51,10 @@ export const subscriptionsApi = {
   getPlans() {
     return apiClient.request<SubscriptionPlansApiResponse>('/admin/subscription-plans/');
   },
+  updatePlan(id: string, payload: { price: string; discount_text: string; is_popular: boolean }) {
+    return apiClient.request<{ success: boolean; data: ApiSubscriptionPlan }>(`/admin/subscription-plans/${id}/`, {
+      method: 'PATCH',
+      body: payload,
+    });
+  },
 };
